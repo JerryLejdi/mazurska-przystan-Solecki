@@ -86,7 +86,7 @@ select {
     padding: 20px;
   }
   .radio-options {
-    flex-direction: column;
     gap: 10px;
+    flex-direction: column;
   }
 }

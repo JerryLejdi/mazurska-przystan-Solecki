@@ -26,7 +26,7 @@ function App() {
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="hours">Czas wynajmu (suwak):</label>
+                        <label htmlFor="hours">Czas wynajmu :</label>
                         <input type="range" id="hours" min="1" max="12" defaultValue="1" />
                     </div>
 
