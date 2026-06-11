@@ -8,6 +8,7 @@ function App() {
     const [extras, setExtras] = useState(false);
     const [payment, setPayment] = useState('karta');
     const [terms, setTerms] = useState(false);
+    const [success, setSuccess] = useState(false);
 
     const PRICING: Record<string, number> = {
         kajak: 20,
@@ -19,6 +20,16 @@ function App() {
     const extrasPrice = extras ? 15 * hours : 0;
     const totalPrice = basePrice + extrasPrice;
 
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (name.trim().length < 3 || !terms) {
+            return;
+        }
+        setSuccess(true);
+    };
+
+    const isFormInvalid = name.trim().length < 3 || !terms;
+
     return (
         <div className="app-container">
             <header className="app-header">
@@ -27,108 +38,126 @@ function App() {
             </header>
 
             <main className="form-wrapper">
-                <form className="booking-form" onSubmit={(e) => e.preventDefault()}>
-
-                    <div className="form-group">
-                        <label htmlFor="name">Imię i Nazwisko:</label>
-                        <input
-                            type="text"
-                            id="name"
-                            placeholder="np. Jan Kowalski"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label htmlFor="boat">Wybierz sprzęt wodny:</label>
-                        <select
-                            id="boat"
-                            value={boat}
-                            onChange={(e) => setBoat(e.target.value)}
+                {success ? (
+                    <div className="success-card">
+                        <h2>🎉 Rezerwacja przyjęta!</h2>
+                        <p>Dziękujemy, <strong>{name}</strong>.</p>
+                        <p>Twój sprzęt: <strong>{boat.toUpperCase()}</strong> ({hours}h)</p>
+                        <p>Do zapłaty przy odbiorze: <strong>{totalPrice} PLN</strong> ({payment})</p>
+                        <button
+                            onClick={() => { setSuccess(false); setName(''); setTerms(false); }}
+                            className="submit-btn"
                         >
-                            <option value="kajak">Kajak (20 zł/h)</option>
-                            <option value="rower">Rower Wodny (35 zł/h)</option>
-                            <option value="omega">Jacht Omega (150 zł/h)</option>
-                        </select>
+                            Nowa rezerwacja
+                        </button>
                     </div>
+                ) : (
+                    <form className="booking-form" onSubmit={handleSubmit}>
 
-                    {boat === 'omega' && (
-                        <div className="warning-box">
-                            ⚠️ <strong>Uwaga Żeglarzu!</strong> Wynajem jachtu klasy Omega wymaga okazania patentu przy odbiorze!
-                        </div>
-                    )}
-
-                    <div className="form-group">
-                        <label htmlFor="hours">Czas wynajmu: <strong>{hours} godz.</strong></label>
-                        <input
-                            type="range"
-                            id="hours"
-                            min="1"
-                            max="12"
-                            value={hours}
-                            onChange={(e) => setHours(Number(e.target.value))}
-                        />
-                    </div>
-
-                    <div className="form-group checkbox-group">
-                        <label>
+                        <div className="form-group">
+                            <label htmlFor="name">Imię i Nazwisko:</label>
                             <input
-                                type="checkbox"
-                                checked={extras}
-                                onChange={(e) => setExtras(e.target.checked)}
+                                type="text"
+                                id="name"
+                                placeholder="np. Jan Kowalski"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
                             />
-                            Kamizelka ratunkowa Premium (+15 zł/h)
-                        </label>
-                    </div>
+                            {name.trim().length > 0 && name.trim().length < 3 && (
+                                <span className="error-text">Imię i nazwisko musi mieć min. 3 znaki.</span>
+                            )}
+                        </div>
 
-                    <div className="form-group radio-section">
-                        <label>Metoda płatności:</label>
-                        <div className="radio-options">
+                        <div className="form-group">
+                            <label htmlFor="boat">Wybierz sprzęt wodny:</label>
+                            <select
+                                id="boat"
+                                value={boat}
+                                onChange={(e) => setBoat(e.target.value)}
+                            >
+                                <option value="kajak">Kajak (20 zł/h)</option>
+                                <option value="rower">Rower Wodny (35 zł/h)</option>
+                                <option value="omega">Jacht Omega (150 zł/h)</option>
+                            </select>
+                        </div>
+
+                        {boat === 'omega' && (
+                            <div className="warning-box">
+                                ⚠️ <strong>Uwaga Żeglarzu!</strong> Wynajem jachtu klasy Omega wymaga okazania patentu przy odbiorze!
+                            </div>
+                        )}
+
+                        <div className="form-group">
+                            <label htmlFor="hours">Czas wynajmu: <strong>{hours} godz.</strong></label>
+                            <input
+                                type="range"
+                                id="hours"
+                                min="1"
+                                max="12"
+                                value={hours}
+                                onChange={(e) => setHours(Number(e.target.value))}
+                            />
+                        </div>
+
+                        <div className="form-group checkbox-group">
                             <label>
                                 <input
-                                    type="radio"
-                                    name="payment"
-                                    value="karta"
-                                    checked={payment === 'karta'}
-                                    onChange={(e) => setPayment(e.target.value)}
-                                /> Karta
-                            </label>
-                            <label>
-                                <input
-                                    type="radio"
-                                    name="payment"
-                                    value="gotowka"
-                                    checked={payment === 'gotowka'}
-                                    onChange={(e) => setPayment(e.target.value)}
-                                /> Gotówka
+                                    type="checkbox"
+                                    checked={extras}
+                                    onChange={(e) => setExtras(e.target.checked)}
+                                />
+                                Kamizelka ratunkowa Premium (+15 zł/h)
                             </label>
                         </div>
-                    </div>
 
-                    <div className="price-summary">
-                        <h3>Podsumowanie kosztów:</h3>
-                        <p>Cena za sprzęt: {basePrice} PLN</p>
-                        <p>Cena za dodatki: {extrasPrice} PLN</p>
-                        <div className="total-badge">Razem: {totalPrice} PLN</div>
-                    </div>
+                        <div className="form-group radio-section">
+                            <label>Metoda płatności:</label>
+                            <div className="radio-options">
+                                <label>
+                                    <input
+                                        type="radio"
+                                        name="payment"
+                                        value="karta"
+                                        checked={payment === 'karta'}
+                                        onChange={(e) => setPayment(e.target.value)}
+                                    /> Karta
+                                </label>
+                                <label>
+                                    <input
+                                        type="radio"
+                                        name="payment"
+                                        value="gotowka"
+                                        checked={payment === 'gotowka'}
+                                        onChange={(e) => setPayment(e.target.value)}
+                                    /> Gotówka
+                                </label>
+                            </div>
+                        </div>
 
-                    <div className="form-group checkbox-group">
-                        <label>
-                            <input
-                                type="checkbox"
-                                checked={terms}
-                                onChange={(e) => setTerms(e.target.checked)}
-                            />
-                            Akceptuję regulamin wypożyczalni *
-                        </label>
-                    </div>
+                        <div className="price-summary">
+                            <h3>Podsumowanie kosztów:</h3>
+                            <p>Cena za sprzęt: {basePrice} PLN</p>
+                            <p>Cena za dodatki: {extrasPrice} PLN</p>
+                            <div className="total-badge">Razem: {totalPrice} PLN</div>
+                        </div>
 
-                    <button type="submit" className="submit-btn">
-                        Rezerwuję
-                    </button>
+                        <div className="form-group checkbox-group">
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    checked={terms}
+                                    onChange={(e) => setTerms(e.target.checked)}
+                                />
+                                Akceptuję regulamin wypożyczalni *
+                            </label>
+                        </div>
 
-                </form>
+                        <button type="submit" className="submit-btn" disabled={isFormInvalid}>
+                            Rezerwuję
+                        </button>
+
+                    </form>
+                )}
             </main>
         </div>
     );
