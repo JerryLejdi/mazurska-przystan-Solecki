@@ -90,3 +90,37 @@ select {
     flex-direction: column;
   }
 }
+.warning-box {
+  background-color: #fffbeb;
+  border-left: 4px solid #f59e0b;
+  color: #78350f;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.price-summary {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 15px;
+  border: 1px solid #e2e8f0;
+}
+
+.price-summary h3 {
+  margin: 0 0 10px 0;
+  color: #1e293b;
+  font-size: 1.1rem;
+}
+
+.price-summary p {
+  margin: 5px 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.total-badge {
+  margin-top: 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0284c7;
+}
